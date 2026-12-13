@@ -1,0 +1,640 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tarif Defterim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Düzen: yapışkan üst bölüm (başlık, arama, kategori sekmeleri) + defter satırları gibi sıralı liste; tarif ve form tam ekran sayfa olarak açılır. */
+:root {
+  --bg: #f2f6f1;
+  --surface: #fbfdfa;
+  --fg: #16231b;
+  --muted: #5b6d61;
+  --line: #d5dfd6;
+  --accent: #2c6a49;
+  --accent-fg: #ffffff;
+  --accent-soft: #dcebe0;
+  --danger: #a3302b;
+  --star: #c4850f;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1511;
+    --surface: #17201a;
+    --fg: #e5eee7;
+    --muted: #9aaf9f;
+    --line: #2a372d;
+    --accent: #7fc79c;
+    --accent-fg: #0c1a11;
+    --accent-soft: #213428;
+    --danger: #f08b85;
+    --star: #e5b44b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1511;
+  --surface: #17201a;
+  --fg: #e5eee7;
+  --muted: #9aaf9f;
+  --line: #2a372d;
+  --accent: #7fc79c;
+  --accent-fg: #0c1a11;
+  --accent-soft: #213428;
+  --danger: #f08b85;
+  --star: #e5b44b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html.lock { overflow: hidden; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 16px/1.5 var(--font-body);
+  padding-block: 0 112px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 10;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ic { display: inline-flex; line-height: 0; }
+
+.app { max-width: 640px; margin: 0 auto; }
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--bg);
+  padding-block: 18px 8px;
+  display: grid;
+  gap: 12px;
+}
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font: 700 30px/1.1 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.search { position: relative; display: block; }
+.search .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { padding-left: 40px; }
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+textarea { resize: vertical; line-height: 1.5; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-block: 2px 8px; scrollbar-width: thin; }
+.chip {
+  flex: none;
+  min-height: 38px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.chip .n { margin-left: 6px; opacity: 0.65; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.chip[aria-pressed="true"] .n { opacity: 0.85; }
+
+.banner { margin: 8px 0 0; padding: 10px 12px; background: var(--accent-soft); border-radius: 8px; font-size: 14px; }
+.group { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 0; padding-bottom: 6px; border-bottom: 1.5px solid var(--fg); font: 700 12px/1.2 var(--font-body); letter-spacing: 0.09em; text-transform: uppercase; }
+.group .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+ul.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+.row-main { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; background: none; border: 0; padding: 14px 0; }
+.row-main .t { font: 600 18px/1.25 var(--font-display); overflow-wrap: anywhere; }
+.row-main .meta { color: var(--muted); font-size: 14px; }
+.tag { justify-self: start; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.fav { flex: none; width: 48px; background: none; border: 0; color: var(--muted); display: grid; place-items: center; }
+.fav[aria-pressed="true"] { color: var(--star); }
+.empty { padding: 48px 0; max-width: 34ch; }
+.empty h2 { margin: 0 0 8px; font: 700 22px/1.2 var(--font-display); }
+.empty p { margin: 0 0 12px; color: var(--muted); }
+
+.fab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 8;
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 52px; padding: 0 20px;
+  background: var(--accent); color: var(--accent-fg);
+  border: 0; border-radius: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+.btn { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
+.btn.danger.armed { background: var(--danger); color: var(--bg); }
+.btn.plain { border-color: transparent; background: none; padding-inline: 8px; }
+.btn[disabled] { opacity: 0.6; cursor: default; }
+
+.sheet {
+  position: fixed; inset: 0; z-index: 30;
+  background: var(--bg);
+  overflow-y: auto;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 32px) max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet-in { max-width: 640px; margin: 0 auto; }
+.bar { position: sticky; top: 0; z-index: 2; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 10px; }
+.bar .grow { flex: 1; text-align: center; font: 700 16px var(--font-display); }
+.bar-end { display: flex; gap: 4px; }
+.icon-btn { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--muted); }
+.icon-btn[aria-pressed="true"] { color: var(--star); }
+.d-title { margin: 8px 0 12px; font: 700 32px/1.12 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.facts li { padding: 4px 10px; background: var(--accent-soft); border-radius: 6px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sec { margin: 28px 0 0; font: 700 12px/1.2 var(--font-body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.ings { list-style: none; margin: 0; padding: 0; }
+.ings label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.ings input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; accent-color: var(--accent); padding: 0; }
+.ings input:checked + span { text-decoration: line-through; color: var(--muted); }
+.ings span { overflow-wrap: anywhere; }
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+ol.steps li::before { content: counter(s); font: 700 18px/1.3 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.txt { margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+.sample-note { margin: 16px 0 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 14px; }
+
+.field { display: grid; gap: 6px; margin-bottom: 18px; }
+.field > label { font-weight: 700; font-size: 14px; }
+.hint { color: var(--muted); font-size: 13px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-err { margin: 0 0 12px; color: var(--danger); font-weight: 600; }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 40; max-width: calc(100% - 32px);
+  padding: 10px 16px; border-radius: 8px;
+  background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chip, .btn, .fab { transition: background-color 0.15s, color 0.15s; }
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Tarif Defterim</h1>
+      <span class="count" id="total"></span>
+    </div>
+    <label class="search">
+      <span class="sr">Tarif ara</span>
+      <span class="ic" id="search-ic"></span>
+      <input id="q" type="search" placeholder="Tarif ya da malzeme ara" autocomplete="off">
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="Kategoriler"></div>
+  </header>
+  <p class="banner" id="banner" hidden></p>
+  <main id="list" aria-live="polite"></main>
+</div>
+<button class="fab" id="add" type="button"><span class="ic" id="add-ic"></span>Yeni tarif</button>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ICONS = {
+    plus: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+    back: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg>',
+    starFill: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor"/></svg>'
+  };
+
+  var state = {
+    recipes: [], cats: [], filter: "all", q: "",
+    db: null, dbChecked: false, gotR: false, gotC: false, confirmed: false, slow: false,
+    mode: null, openId: null, editId: null, lastFocus: null, checked: {}, busy: {}
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (v == null || v === false) return;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.indexOf("on") === 0) el.addEventListener(k.slice(2), v);
+      else if (k === "value" || k === "checked" || k === "disabled" || k === "selected") el[k] = v;
+      else el.setAttribute(k, v === true ? "" : String(v));
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    }
+    return el;
+  }
+  function icon(name) { var s = h("span", { class: "ic" }); s.innerHTML = ICONS[name]; return s; }
+  function tr(s) { return String(s).toLocaleLowerCase("tr"); }
+
+  /* Veriyi güvenli biçimde normalize et (paylaşılan veri güvenilmez kabul edilir) */
+  function str(v, max) { return typeof v === "string" ? v.slice(0, max || 400) : ""; }
+  function strs(v) {
+    return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }).map(function (x) { return x.slice(0, 500); }).slice(0, 150) : [];
+  }
+  function num(v) { return typeof v === "number" && isFinite(v) && v > 0 ? Math.round(v) : null; }
+  function fromDoc(d) {
+    var x = d.data() || {};
+    return {
+      id: d.id, title: str(x.title, 200) || "Adsız tarif", category: str(x.category, 80),
+      minutes: num(x.minutes), servings: num(x.servings),
+      ingredients: strs(x.ingredients), steps: strs(x.steps),
+      note: str(x.note, 2000), source: str(x.source, 500),
+      fav: x.fav === true, example: x.example === true,
+      createdAt: typeof x.createdAt === "number" ? x.createdAt : 0
+    };
+  }
+  function catFromDoc(d) {
+    var x = d.data() || {};
+    return { id: d.id, name: str(x.name, 60) || "Adsız", order: typeof x.order === "number" ? x.order : 0 };
+  }
+  function sortCats() { state.cats.sort(function (a, b) { return a.order - b.order || a.name.localeCompare(b.name, "tr"); }); }
+  function catName(id) {
+    for (var i = 0; i < state.cats.length; i++) if (state.cats[i].id === id) return state.cats[i].name;
+    return "Diğer";
+  }
+
+  /* Yazma yardımcıları. Kayıt alanı yoksa değişiklikler sadece bu sayfada tutulur. */
+  function localPut(list, item, key) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === item.id) { list[i] = item; return; }
+    list.push(item);
+  }
+  function writeDoc(col, id, data) {
+    if (state.db) return state.db.doc(col + "/" + id).set(data);
+    var pseudo = { id: id, data: function () { return data; } };
+    if (col === "recipes") localPut(state.recipes, fromDoc(pseudo));
+    else { localPut(state.cats, catFromDoc(pseudo)); sortCats(); }
+    return Promise.resolve();
+  }
+  function patchRecipe(id, patch) {
+    if (state.busy[id]) return Promise.resolve();
+    state.busy[id] = true;
+    var p;
+    if (state.db) p = state.db.doc("recipes/" + id).update(patch);
+    else {
+      state.recipes.forEach(function (r) { if (r.id === id) Object.assign(r, patch); });
+      p = Promise.resolve();
+    }
+    return p.then(function () { state.busy[id] = false; renderAll(); }, function (e) {
+      state.busy[id] = false; toast("Kaydedilemedi, tekrar dene."); throw e;
+    });
+  }
+  function removeRecipe(id) {
+    if (state.db) return state.db.doc("recipes/" + id).delete();
+    state.recipes = state.recipes.filter(function (r) { return r.id !== id; });
+    return Promise.resolve();
+  }
+  function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2400);
+  }
+
+  /* ---------- Liste ---------- */
+  function filtered() {
+    var q = tr(state.q.trim());
+    return state.recipes.filter(function (r) {
+      if (state.filter === "fav" && !r.fav) return false;
+      if (state.filter !== "all" && state.filter !== "fav" && r.category !== state.filter) return false;
+      if (q) {
+        var hay = tr(r.title + " " + r.ingredients.join(" ") + " " + r.note);
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).sort(function (a, b) { return a.title.localeCompare(b.title, "tr"); });
+  }
+
+  function renderChips() {
+    var box = $("chips"); box.textContent = "";
+    function chip(key, label, n) {
+      box.appendChild(h("button", {
+        class: "chip", type: "button", "aria-pressed": state.filter === key ? "true" : "false",
+        onclick: function () { state.filter = key; renderChips(); renderList(); }
+      }, label, h("span", { class: "n", text: String(n) })));
+    }
+    chip("all", "Tümü", state.recipes.length);
+    chip("fav", "Favoriler", state.recipes.filter(function (r) { return r.fav; }).length);
+    state.cats.forEach(function (c) {
+      chip(c.id, c.name, state.recipes.filter(function (r) { return r.category === c.id; }).length);
+    });
+  }
+
+  function favButton(r) {
+    return h("button", {
+      class: "fav", type: "button", "aria-pressed": r.fav ? "true" : "false",
+      "aria-label": r.fav ? "Favorilerden çıkar" : "Favorilere ekle",
+      onclick: function (e) { e.stopPropagation(); patchRecipe(r.id, { fav: !r.fav }).catch(function () {}); }
+    }, icon(r.fav ? "starFill" : "star"));
+  }
+
+  function row(r, showCat) {
+    var meta = [];
+    if (showCat) meta.push(catName(r.category));
+    if (r.minutes) meta.push(r.minutes + " dk");
+    if (r.servings) meta.push(r.servings + " kişilik");
+    return h("li", { class: "row" },
+      h("button", { class: "row-main", type: "button", onclick: function () { openDetail(r.id); } },
+        r.example ? h("span", { class: "tag", text: "Örnek" }) : null,
+        h("span", { class: "t", text: r.title }),
+        meta.length ? h("span", { class: "meta", text: meta.join(" · ") }) : null),
+      favButton(r));
+  }
+
+  function renderList() {
+    var box = $("list"); box.textContent = "";
+    var loading = !state.dbChecked || (state.db && !state.gotR && !state.slow);
+    if (loading) { box.appendChild(h("p", { class: "empty", text: "Tarifler yükleniyor…" })); return; }
+    if (state.recipes.length === 0) {
+      box.appendChild(h("div", { class: "empty" },
+        h("h2", { text: "Defterin boş" }),
+        h("p", { text: "Sağ alttaki Yeni tarif düğmesiyle ilk tarifini ekle. Kategorileri tarif eklerken de oluşturabilirsin." })));
+      return;
+    }
+    var list = filtered();
+    if (list.length === 0) {
+      box.appendChild(h("div", { class: "empty" },
+        h("h2", { text: "Eşleşen tarif yok" }),
+        h("button", { class: "btn", type: "button", text: "Aramayı ve filtreyi temizle", onclick: function () {
+          state.q = ""; state.filter = "all"; $("q").value = ""; renderChips(); renderList();
+        } })));
+      return;
+    }
+    var grouped = state.filter === "all" && !state.q.trim();
+    if (!grouped) {
+      var ul = h("ul", { class: "rows" });
+      var single = state.filter !== "all" && state.filter !== "fav";
+      list.forEach(function (r) { ul.appendChild(row(r, !single)); });
+      box.appendChild(ul);
+      return;
+    }
+    var known = {};
+    state.cats.forEach(function (c) { known[c.id] = true; });
+    var groups = state.cats.map(function (c) { return { name: c.name, items: list.filter(function (r) { return r.category === c.id; }) }; });
+    groups.push({ name: "Diğer", items: list.filter(function (r) { return !known[r.category]; }) });
+    groups.forEach(function (g) {
+      if (!g.items.length) return;
+      box.appendChild(h("h2", { class: "group" }, h("span", { text: g.name }), h("span", { class: "n", text: String(g.items.length) })));
+      var ul2 = h("ul", { class: "rows" });
+      g.items.forEach(function (r) { ul2.appendChild(row(r, false)); });
+      box.appendChild(ul2);
+    });
+  }
+
+  function renderBanner() {
+    var b = $("banner"), msg = "";
+    if (state.dbChecked && !state.db) msg = "Kayıt alanı bu görünümde açılamadı. Eklediklerin sayfa kapanınca kaybolur.";
+    else if (state.db && state.slow && !state.confirmed) msg = "Kayıtlara şu an ulaşılamıyor. Gördüğün liste eski olabilir.";
+    b.hidden = !msg; b.textContent = msg;
+  }
+
+  function renderAll() {
+    renderChips(); renderList(); renderBanner();
+    var n = state.recipes.length;
+    $("total").textContent = n ? n + " tarif" : "";
+    if (state.mode === "detail") renderDetail();
+  }
+
+  /* ---------- Sayfa (detay / form) ---------- */
+  function showSheet() {
+    state.lastFocus = document.activeElement;
+    $("sheet").hidden = false; $("sheet").scrollTop = 0;
+    document.documentElement.classList.add("lock");
+  }
+  function closeSheet() {
+    $("sheet").hidden = true; $("sheet").textContent = "";
+    document.documentElement.classList.remove("lock");
+    state.mode = null; state.openId = null; state.editId = null;
+    if (state.lastFocus && state.lastFocus.focus && document.contains(state.lastFocus)) state.lastFocus.focus();
+  }
+  function findRecipe(id) {
+    for (var i = 0; i < state.recipes.length; i++) if (state.recipes[i].id === id) return state.recipes[i];
+    return null;
+  }
+
+  function openDetail(id) {
+    if (state.openId !== id) state.checked = {};
+    var wasClosed = $("sheet").hidden;
+    state.mode = "detail"; state.openId = id;
+    if (wasClosed) showSheet();
+    renderDetail();
+    var b = $("sheet").querySelector("button"); if (b) b.focus();
+  }
+
+  var armedTimer = null;
+  function renderDetail() {
+    var r = findRecipe(state.openId);
+    if (!r) { closeSheet(); return; }
+    var sh = $("sheet"); var keep = sh.scrollTop; sh.textContent = "";
+    var facts = [];
+    facts.push(catName(r.category));
+    if (r.minutes) facts.push(r.minutes + " dk");
+    if (r.servings) facts.push(r.servings + " kişilik");
+    var delBtn = h("button", { class: "btn danger", type: "button", text: "Sil", onclick: function () {
+      if (!delBtn.classList.contains("armed")) {
+        delBtn.classList.add("armed"); delBtn.textContent = "Emin misin? Tekrar dokun";
+        clearTimeout(armedTimer);
+        armedTimer = setTimeout(function () { delBtn.classList.remove("armed"); delBtn.textContent = "Sil"; }, 4000);
+        return;
+      }
+      delBtn.disabled = true;
+      removeRecipe(r.id).then(function () { closeSheet(); renderAll(); toast("Tarif silindi"); }, function () {
+        delBtn.disabled = false; toast("Silinemedi, tekrar dene.");
+      });
+    } });
+    var srcNode = null;
+    if (r.source) {
+      srcNode = /^https?:\/\//i.test(r.source)
+        ? h("a", { href: r.source, target: "_blank", rel: "noopener noreferrer", text: r.source })
+        : h("span", { text: r.source });
+    }
+    var inner = h("div", { class: "sheet-in" },
+      h("div", { class: "bar" },
+        h("button", { class: "icon-btn", type: "button", "aria-label": "Geri", onclick: closeSheet }, icon("back")),
+        h("div", { class: "bar-end" },
+          h("button", { class: "icon-btn", type: "button", "aria-pressed": r.fav ? "true" : "false",
+            "aria-label": r.fav ? "Favorilerden çıkar" : "Favorilere ekle",
+            onclick: function () { patchRecipe(r.id, { fav: !r.fav }).catch(function () {}); } }, icon(r.fav ? "starFill" : "star")))),
+      h("h2", { class: "d-title", id: "sheet-title", text: r.title }),
+      h("ul", { class: "facts" }, facts.map(function (f) { return h("li", { text: f }); })),
+      r.ingredients.length ? h("h3", { class: "sec", text: "Malzemeler" }) : null,
+      r.ingredients.length ? h("ul", { class: "ings" }, r.ingredients.map(function (t, i) {
+        var key = r.id + ":" + i;
+        return h("li", null, h("label", null,
+          h("input", { type: "checkbox", checked: !!state.checked[key], onchange: function (e) { state.checked[key] = e.target.checked; } }),
+          h("span", { text: t })));
+      })) : null,
+      r.steps.length ? h("h3", { class: "sec", text: "Yapılışı" }) : null,
+      r.steps.length ? h("ol", { class: "steps" }, r.steps.map(function (t) { return h("li", { text: t }); })) : null,
+      r.note ? h("h3", { class: "sec", text: "Not" }) : null,
+      r.note ? h("p", { class: "txt", text: r.note }) : null,
+      srcNode ? h("h3", { class: "sec", text: "Kaynak" }) : null,
+      srcNode ? h("p", { class: "txt" }, srcNode) : null,
+      r.example ? h("p", { class: "sample-note", text: "Bu bir örnek tarif. İstersen düzenle ya da sil, kendi tariflerini ekle." }) : null,
+      h("div", { class: "actions" },
+        h("button", { class: "btn primary", type: "button", text: "Düzenle", onclick: function () { openForm(r.id); } }),
+        delBtn));
+    sh.appendChild(inner);
+    sh.scrollTop = keep;
+  }
+
+  function lines(v, stripNum) {
+    return String(v).split(/\r?\n/).map(function (s) {
+      s = s.trim();
+      return stripNum ? s.replace(/^\d+[.)]\s*/, "") : s;
+    }).filter(Boolean);
+  }
+
+  function openForm(id) {
+    var r = id ? findRecipe(id) : null;
+    var wasClosed = $("sheet").hidden;
+    state.mode = "form"; state.editId = r ? r.id : null;
+    if (wasClosed) showSheet();
+    var sh = $("sheet"); sh.textContent = ""; sh.scrollTop = 0;
+
+    var defCat = r ? r.category : (state.cats.some(function (c) { return c.id === state.filter; }) ? state.filter : (state.cats[0] ? state.cats[0].id : "__new"));
+    var sel = h("select", { id: "f-cat" });
+    state.cats.forEach(function (c) { sel.appendChild(h("option", { value: c.id, text: c.name, selected: c.id === defCat })); });
+    sel.appendChild(h("option", { value: "__new", text: "+ Yeni kategori…", selected: defCat === "__new" || !state.cats.some(function (c) { return c.id === defCat; }) }));
+    var newCat = h("input", { id: "f-newcat", type: "text", placeholder: "Kategori adı, örn. Kahvaltılıklar", maxlength: "60", autocomplete: "off" });
+    var newWrap = h("div", { class: "field", id: "f-newwrap" }, h("label", { for: "f-newcat", text: "Yeni kategori adı" }), newCat);
+    function syncNew() { newWrap.hidden = sel.value !== "__new"; }
+    sel.addEventListener("change", syncNew);
+
+    var err = h("p", { class: "form-err", id: "f-err", role: "alert", hidden: true });
+    var saveBtn = h("button", { class: "btn primary", type: "submit", form: "recipe-form", text: "Kaydet" });
+    var form = h("form", { id: "recipe-form", novalidate: true },
+      h("div", { class: "field" }, h("label", { for: "f-title", text: "Tarif adı" }),
+        h("input", { id: "f-title", type: "text", value: r ? r.title : "", maxlength: "200", autocomplete: "off", placeholder: "Örn. Mercimek çorbası" })),
+      h("div", { class: "field" }, h("label", { for: "f-cat", text: "Kategori" }), sel),
+      newWrap,
+      h("div", { class: "two" },
+        h("div", { class: "field" }, h("label", { for: "f-min", text: "Süre (dk)" }),
+          h("input", { id: "f-min", type: "text", inputmode: "numeric", value: r && r.minutes ? String(r.minutes) : "", placeholder: "35" })),
+        h("div", { class: "field" }, h("label", { for: "f-serv", text: "Kaç kişilik" }),
+          h("input", { id: "f-serv", type: "text", inputmode: "numeric", value: r && r.servings ? String(r.servings) : "", placeholder: "4" }))),
+      h("div", { class: "field" }, h("label", { for: "f-ing", text: "Malzemeler" }),
+        h("textarea", { id: "f-ing", rows: "7", value: r ? r.ingredients.join("\n") : "", placeholder: "1 su bardağı kırmızı mercimek\n1 adet soğan" }),
+        h("span", { class: "hint", text: "Her satıra bir malzeme yaz." })),
+      h("div", { class: "field" }, h("label", { for: "f-steps", text: "Yapılışı" }),
+        h("textarea", { id: "f-steps", rows: "8", value: r ? r.steps.join("\n") : "", placeholder: "Soğanı yağda kavur.\nMercimeği ekleyip suyunu ilave et." }),
+        h("span", { class: "hint", text: "Her satıra bir adım yaz, numaralar otomatik gelir." })),
+      h("div", { class: "field" }, h("label", { for: "f-note", text: "Not" }),
+        h("textarea", { id: "f-note", rows: "3", value: r ? r.note : "", placeholder: "İpuçları, değişiklikler, kimden aldığın…" })),
+      h("div", { class: "field" }, h("label", { for: "f-src", text: "Kaynak (isteğe bağlı)" }),
+        h("input", { id: "f-src", type: "text", inputmode: "url", value: r ? r.source : "", placeholder: "Bağlantı ya da kişi adı", autocomplete: "off" })),
+      err);
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      function fail(m) { err.textContent = m; err.hidden = false; }
+      err.hidden = true;
+      var title = $("f-title").value.trim();
+      if (!title) { fail("Tarif adını yaz."); $("f-title").focus(); return; }
+      var catId = sel.value, newCatDoc = null;
+      if (catId === "__new") {
+        var nm = newCat.value.trim();
+        if (!nm) { fail("Yeni kategori için bir ad yaz."); newCat.focus(); return; }
+        var same = state.cats.filter(function (c) { return tr(c.name) === tr(nm); })[0];
+        if (same) catId = same.id;
+        else {
+          catId = newId("c");
+          var maxOrder = state.cats.reduce(function (m, c) { return Math.max(m, c.order); }, 0);
+          newCatDoc = { name: nm, order: maxOrder + 1 };
+        }
+      }
+      var min = parseInt($("f-min").value, 10), serv = parseInt($("f-serv").value, 10);
+      var now = Date.now();
+      var data = {
+        title: title, category: catId,
+        minutes: isFinite(min) && min > 0 ? min : null,
+        servings: isFinite(serv) && serv > 0 ? serv : null,
+        ingredients: lines($("f-ing").value, false), steps: lines($("f-steps").value, true),
+        note: $("f-note").value.trim(), source: $("f-src").value.trim(),
+        fav: r ? r.fav : false, example: false,
+        createdAt: r ? (r.createdAt || now) : now, updatedAt: now
+      };
+      var rid = r ? r.id : newId("r");
+      saveBtn.disabled = true;
+      var chain = newCatDoc ? writeDoc("categories", catId, newCatDoc) : Promise.resolve();
+      chain.then(function () { return writeDoc("recipes", rid, data); }).then(function () {
+        toast(r ? "Değişiklikler kaydedildi" : "Tarif eklendi");
+        renderAll();
+        if (r) openDetail(rid); else closeSheet();
+      }, function (ex) {
+        saveBtn.disabled = false;
+        fail(ex && ex.code === "quota_exceeded" ? "Kayıt alanı dolu, bazı tarifleri silmen gerekiyor." : "Kaydedilemedi. Bağlantını kontrol edip tekrar dene.");
+      });
+    });
+
+    sh.appendChild(h("div", { class: "sheet-in" },
+      h("div", { class: "bar" },
+        h("button", { class: "btn plain", type: "button", text: "İptal", onclick: function () { if (r) openDetail(r.id); else closeSheet(); } }),
+        h("div", { class: "grow", id: "sheet-title", text: r ? "Tarifi düzenle" : "Yeni tarif" }),
+        saveBtn),
+      form));
+    syncNew();
+    $("f-title").focus();
+  }
+
+  /* ---------- Başlangıç ---------- */
+  $("search-ic").appendChild(icon("search"));
+  $("add-ic").appendChild(icon("plus"));
+  $("add").addEventListener("click", function () { openForm(null); });
+  $("q").addEventListener("input", function (e) { state.q = e.target.value; renderList(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("sheet").hidden) {
+      if (state.mode === "form" && state.editId) openDetail(state.editId); else closeSheet();
+    }
+  });
+  renderAll();
+
+  var use = window.claude && window.claude.use ? window.claude.use("db") : Promise.resolve(null);
+  Promise.resolve(use).catch(function () { return null; }).then(function (db) {
+    state.dbChecked = true; state.db = db || null;
+    if (!db) { renderAll(); return; }
+    var timer = setTimeout(function () { if (!state.confirmed) { state.slow = true; renderAll(); } }, 10000);
+    function onError() { state.slow = true; renderAll(); }
+    db.collection("categories").onSnapshot(function (s) {
+      state.cats = s.docs.map(catFromDoc); sortCats(); state.gotC = true;
+      renderAll();
+    }, onError);
+    db.collection("recipes").onSnapshot(function (s) {
+      state.recipes = s.docs.map(fromDoc); state.gotR = true;
+      if (!s.metadata.fromCache) { state.confirmed = true; state.slow = false; clearTimeout(timer); }
+      renderAll();
+    }, onError);
+    renderAll();
+  });
+})();
+</script>
+
+</body></html>
